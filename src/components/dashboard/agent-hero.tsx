@@ -64,9 +64,9 @@ export function AgentHero({ enabled }: { enabled: boolean }) {
           <span className="absolute -top-[3px] size-[7px] -translate-x-1/2 rounded-full bg-violet-200 shadow-[0_0_10px_#ddd6fe] motion-safe:animate-flow-late" />
         </div>
 
-        <div className="absolute top-16 left-[4%] grid size-21 -rotate-8 place-content-center justify-items-center gap-2 rounded-2xl border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float">
+        <div className="absolute top-16 left-[4%] grid min-h-21 min-w-21 -rotate-8 place-content-center justify-items-center gap-2 rounded-2xl px-3 py-3 border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float">
           <SiWhatsapp size={28} color="#25D366" />
-          <span className="text-xs">WhatsApp</span>
+          <span className="text-xs leading-4 whitespace-nowrap">WhatsApp</span>
         </div>
 
         <div className="grid size-28 place-content-center justify-items-center gap-3 rounded-3xl border border-indigo-300/40 bg-linear-to-br from-indigo-500/50 to-purple-500/40 shadow-[0_0_60px_#5c74ff20] motion-safe:animate-glow">
@@ -74,12 +74,12 @@ export function AgentHero({ enabled }: { enabled: boolean }) {
           <span className="text-xs font-semibold text-indigo-100">WorkCopilot</span>
         </div>
 
-        <div className="absolute right-[4%] bottom-18 grid size-21 rotate-8 place-content-center justify-items-center gap-2 rounded-2xl border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float-late">
+        <div className="absolute right-[4%] bottom-18 grid min-h-21 min-w-21 rotate-8 place-content-center justify-items-center gap-2 rounded-2xl px-3 py-3 border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float-late">
           <span className="flex items-center gap-1.5">
             <SiGithub size={20} />
             <SiGitlab size={20} color="#FC6D26" />
           </span>
-          <span className="text-xs">Your repositories</span>
+          <span className="text-xs leading-4 whitespace-nowrap">Your repositories</span>
         </div>
 
         <p className="absolute bottom-6 flex items-center gap-2 text-xs text-indigo-200">

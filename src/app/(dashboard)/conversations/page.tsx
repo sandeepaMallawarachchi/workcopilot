@@ -23,13 +23,16 @@ export default async function Conversations() {
   const { db, workspace } = await requireAdmin();
   const result = await db
     .from("conversations")
-    // Each conversation gets its own latest messages and its true total.
+    // Each conversation gets its own latest messages and its true total. The
+    // list needs its own alias ("recent"): PostgREST applies `messages.order`
+    // and `messages.limit` to every embed of that table, including the count,
+    // which then fails with a GROUP BY error.
     .select(
-      "*,contacts(display_name,phone),total:messages(count),messages(*,agent_jobs(id,status,attempts,error,tool_executions(tool,outcome,duration_ms),delivery_outbox(status,error)))",
+      "*,contacts(display_name,phone),total:messages(count),recent:messages(*,agent_jobs(id,status,attempts,error,tool_executions(tool,outcome,duration_ms),delivery_outbox(status,error)))",
     )
     .eq("workspace_id", workspace)
-    .order("created_at", { referencedTable: "messages", ascending: false })
-    .limit(MESSAGES_SHOWN, { referencedTable: "messages" })
+    .order("created_at", { referencedTable: "recent", ascending: false })
+    .limit(MESSAGES_SHOWN, { referencedTable: "recent" })
     .order("created_at", { ascending: false })
     .limit(50);
   assertData(result.error);
@@ -51,7 +54,7 @@ export default async function Conversations() {
       ) : (
         <div className="space-y-3">
           {byLatestActivity(result.data).map((conversation) => {
-            const messages: ConversationMessageData[] = conversation.messages ?? [];
+            const messages: ConversationMessageData[] = conversation.recent ?? [];
             const total: number = conversation.total?.[0]?.count ?? messages.length;
             const latest = messages[0]; // newest first
             const name = conversation.contacts?.display_name ?? "Contact";
@@ -166,9 +169,9 @@ function initials(name: string) {
 
 /** Most recently active conversation first (latest message, else creation time). */
 function byLatestActivity<
-  C extends { created_at: string; messages?: { created_at: string }[] | null },
+  C extends { created_at: string; recent?: { created_at: string }[] | null },
 >(conversations: C[]) {
   // Messages arrive newest first, so the first one is the latest.
-  const at = (c: C) => Date.parse(c.messages?.[0]?.created_at ?? c.created_at);
+  const at = (c: C) => Date.parse(c.recent?.[0]?.created_at ?? c.created_at);
   return [...conversations].sort((a, b) => at(b) - at(a));
 }
