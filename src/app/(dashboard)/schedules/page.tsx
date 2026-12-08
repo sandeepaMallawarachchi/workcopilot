@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { Empty, PageHeader, Panel, PanelNote } from "@/components/ui";
 import { RefreshButton } from "@/components/conversations/refresh-button";
-import { ScheduleForm } from "@/components/schedules/schedule-form";
+import { CreateScheduleDialog } from "@/components/schedules/create-schedule-dialog";
 import { ScheduleCard, type ScheduleRow } from "@/components/schedules/schedule-card";
 import { RunList } from "@/components/schedules/run-list";
 import { loadRuns } from "@/lib/schedules/runs";
@@ -37,6 +37,13 @@ export default async function Schedules() {
     settings.data?.activation_prefix ?? "@ai",
     ...storedShortcuts(settings.data?.shortcuts).map((s) => s.prefix),
   ];
+  const create = (
+    <CreateScheduleDialog
+      contacts={contacts.data ?? []}
+      prefixes={prefixes}
+      disabled={!migrated}
+    />
+  );
 
   return (
     <>
@@ -45,6 +52,7 @@ export default async function Schedules() {
         description="Requests the assistant runs on its own and sends on WhatsApp, such as a daily report at 9:00."
       >
         <RefreshButton label="Refresh schedules" />
+        {rows.length > 0 && create}
       </PageHeader>
 
       {!migrated && (
@@ -57,7 +65,7 @@ export default async function Schedules() {
         </p>
       )}
 
-      {rows.length > 0 && (
+      {rows.length > 0 ? (
         <div className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {rows.map((task) => (
             <ScheduleCard
@@ -67,29 +75,25 @@ export default async function Schedules() {
             />
           ))}
         </div>
+      ) : (
+        <Panel title="Your schedules">
+          <Empty
+            title="No schedules yet"
+            description="Create one to get a report or reminder on WhatsApp at a set time, such as a daily growth report at 9:00."
+          >
+            {create}
+          </Empty>
+        </Panel>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Panel title={rows.length ? "New schedule" : "Create your first schedule"}>
-          {contacts.data?.length ? (
-            <ScheduleForm contacts={contacts.data} prefixes={prefixes} />
-          ) : (
-            <Empty
-              title="Add a contact first"
-              description="Schedules send to one of your contacts. Add yourself under Contacts."
-            />
-          )}
-          <PanelNote>
-            Always free: replies are sent only within 24 hours of the contact’s last
-            WhatsApp message (no paid template messages). Otherwise they wait here and go
-            out when the contact next messages the assistant.
-          </PanelNote>
-        </Panel>
-
-        <Panel title="Recent runs">
-          <RunList runs={runs} names={names} />
-        </Panel>
-      </div>
+      <Panel title="Recent runs">
+        <RunList runs={runs} names={names} />
+        <PanelNote>
+          Always free: replies are sent only within 24 hours of the contact’s last
+          WhatsApp message (no paid template messages). Otherwise they wait here and go
+          out when the contact next messages the assistant.
+        </PanelNote>
+      </Panel>
     </>
   );
 }

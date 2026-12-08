@@ -11,7 +11,7 @@ import {
   useTransition,
   type ComponentProps,
 } from "react";
-import { useFormStatus } from "react-dom";
+import { createPortal, useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { FieldErrorsContext } from "@/components/forms/field-errors";
@@ -34,9 +34,11 @@ type ActionFormProps = Omit<ComponentProps<"form">, "action" | "onSubmit"> & {
   /**
    * "inline" (default) shows the result under the form. "toast" shows it in a
    * short-lived notice instead, for small forms in button rows and cards where
-   * an inline message would squeeze the layout.
+   * an inline message would squeeze the layout. "dialog" is for forms in a
+   * modal that closes on success: errors stay inline in the modal, and the
+   * success notice is a toast on the page, so it outlives the closed modal.
    */
-  feedback?: "inline" | "toast";
+  feedback?: "inline" | "toast" | "dialog";
 };
 
 const FAILURE =
@@ -122,6 +124,8 @@ export function ActionForm({
           </fieldset>
           {mode === "toast" ? (
             <Toast feedback={feedback} onDismiss={dismiss} />
+          ) : mode === "dialog" && feedback?.ok ? (
+            createPortal(<Toast feedback={feedback} onDismiss={dismiss} />, document.body)
           ) : (
             /* col-span-full: span every column when the form uses a grid layout */
             <div aria-live="polite" aria-atomic="true" className="col-span-full w-full">

@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldError,
@@ -41,11 +42,17 @@ export function ScheduleForm({
   contacts,
   prefixes,
   defaults,
+  onSaved,
+  onCancel,
 }: {
   contacts: { id: string; display_name: string; phone: string; ai_access?: boolean }[];
   /** Main prefix and shortcuts, offered as quick inserts. */
   prefixes: string[];
   defaults?: ScheduleDefaults;
+  /** Called after a successful save (e.g. to close a modal). */
+  onSaved?: () => void;
+  /** When given, a Cancel button is shown next to submit. */
+  onCancel?: () => void;
 }) {
   const editing = Boolean(defaults?.id);
   const [days, setDays] = useState<number[]>(defaults?.days ?? [0, 1, 2, 3, 4, 5, 6]);
@@ -65,16 +72,16 @@ export function ScheduleForm({
       action={saveSchedule}
       successMessage={editing ? "Schedule saved." : "Schedule created."}
       resetOnSuccess={!editing}
-      onSuccess={
-        editing
-          ? undefined
-          : () => {
-              setDays([0, 1, 2, 3, 4, 5, 6]);
-              setTime("09:00");
-              setPrompt("");
-              setContactId("");
-            }
-      }
+      feedback={onSaved ? "dialog" : "inline"}
+      onSuccess={() => {
+        if (!editing) {
+          setDays([0, 1, 2, 3, 4, 5, 6]);
+          setTime("09:00");
+          setPrompt("");
+          setContactId("");
+        }
+        onSaved?.();
+      }}
       className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6"
     >
       {defaults?.id && <input type="hidden" name="id" value={defaults.id} />}
@@ -208,7 +215,18 @@ export function ScheduleForm({
         />
       </div>
 
-      <div className="sm:col-span-2">
+      <div
+        className={
+          onCancel
+            ? "flex justify-end gap-2 border-t border-border pt-4 sm:col-span-2"
+            : "sm:col-span-2"
+        }
+      >
+        {onCancel && (
+          <Button variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
         <SubmitButton pendingLabel="Saving…" disabled={!days.length}>
           {editing ? "Save schedule" : "Create schedule"}
         </SubmitButton>

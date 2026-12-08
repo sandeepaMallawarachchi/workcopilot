@@ -45,6 +45,7 @@ export function AddContactDialog() {
           action={addContact}
           resetOnSuccess
           onSuccess={close}
+          feedback="dialog"
           successMessage="Contact added. Verify the same recipient in Meta before sending replies."
           className="p-5 sm:p-6"
         >
