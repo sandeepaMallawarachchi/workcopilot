@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { service } from "@/lib/supabase/server";
 import type { FormActionResult } from "@/lib/types/form";
-import { parseSchedule } from "../../../../packages/agent-core/src/services/schedules";
+import {
+  FieldError,
+  parseSchedule,
+} from "../../../../packages/agent-core/src/services/schedules";
 
 const idSchema = z.uuid();
 const failed = (message: string): FormActionResult => ({ ok: false, message });
@@ -28,10 +31,18 @@ export async function saveSchedule(form: FormData): Promise<FormActionResult> {
   try {
     input = parseSchedule(form);
   } catch (e) {
-    return failed(e instanceof Error ? e.message : "Check the schedule.");
+    return {
+      ok: false,
+      field: e instanceof FieldError ? e.field : undefined,
+      message: e instanceof Error ? e.message : "Check the schedule.",
+    };
   }
   if (!(await ownsContact(workspace, input.contact_id)))
-    return failed("Choose a contact from your list.");
+    return {
+      ok: false,
+      field: "contact_id",
+      message: "Choose a contact from your list.",
+    };
   const rawId = form.get("id");
   const db = service();
   if (rawId) {

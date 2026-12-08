@@ -6,7 +6,7 @@ import {
   storedShortcuts,
 } from "../../../../packages/agent-core/src/services/shortcuts";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { PageTitle, Panel, Badge, assertData } from "@/components/ui";
+import { PageHeader, Panel, Badge, assertData } from "@/components/ui";
 import { Field, Input, Select, Switch } from "@/components/ui/form";
 
 export default async function Settings() {
@@ -82,10 +82,9 @@ export default async function Settings() {
   ];
   return (
     <>
-      <PageTitle
-        eyebrow="YOU SET THE BOUNDARIES"
-        title="Make it work your way."
-        description="Control activation, language, and memory. Keep your assistant working on your terms."
+      <PageHeader
+        title="Settings"
+        description="Activation, language, memory and shortcuts for your assistant."
       />
       <ActionForm
         action={saveSettings}

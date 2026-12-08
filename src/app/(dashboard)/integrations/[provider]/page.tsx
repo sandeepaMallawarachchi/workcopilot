@@ -136,6 +136,7 @@ export default async function IntegrationSettings({
                 pendingLabel="Disconnecting…"
                 disabled={connection.status === "disconnected"}
                 confirmMessage="Disconnect this integration? The agent will lose access to it."
+                confirmLabel="Disconnect"
               >
                 Disconnect
               </SubmitButton>

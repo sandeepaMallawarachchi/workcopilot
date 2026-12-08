@@ -77,3 +77,17 @@ describe("scheduled tasks", () => {
     expect(runState("dead", [])).toBe("failed");
   });
 });
+
+describe("schedule wording", () => {
+  it("says how long until the next run", async () => {
+    const { untilText } = await import("../packages/agent-core/src/services/schedules");
+    const now = Date.parse("2026-12-08T06:30:00Z");
+    const at = (min: number) => new Date(now + min * 60000).toISOString();
+    expect(untilText(at(45), now)).toBe("in 45 min");
+    expect(untilText(at(200), now)).toBe("in 3 h 20 min");
+    expect(untilText(at(120), now)).toBe("in 2 h");
+    expect(untilText(at(60 * 50), now)).toBe("in 2 days");
+    expect(untilText(at(-5), now)).toBeNull();
+    expect(untilText(null, now)).toBeNull();
+  });
+});

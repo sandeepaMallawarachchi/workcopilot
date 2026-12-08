@@ -28,7 +28,7 @@ export function BusinessNumber({ display, test }: { display: string; test: boole
     >
       <WhatsAppIcon size={13} />
       {test && (
-        <span className="rounded bg-canvas px-1 py-px text-[9px] font-semibold tracking-widest">
+        <span className="rounded bg-canvas px-1 py-px text-xs font-semibold tracking-widest">
           TEST
         </span>
       )}

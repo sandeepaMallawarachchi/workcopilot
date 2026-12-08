@@ -85,7 +85,7 @@ export function RepoPicker({
           {selected.map((value) => (
             <li
               key={value}
-              className="inline-flex max-w-full items-center gap-1 rounded-lg border border-accent/20 bg-accent-soft py-1 pr-1 pl-2.5 font-mono text-[11px] text-ink"
+              className="inline-flex max-w-full items-center gap-1 rounded-lg border border-accent/20 bg-accent-soft py-1 pr-1 pl-2.5 font-mono text-xs text-ink"
             >
               <span className="truncate">{value}</span>
               <button
@@ -102,7 +102,7 @@ export function RepoPicker({
       )}
 
       <div className="relative">
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas px-3 focus-within:border-accent/50 focus-within:ring-2 focus-within:ring-accent/15">
+        <div className="flex items-center gap-2 rounded-xl border border-control bg-surface px-3 focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent">
           <Search size={15} aria-hidden="true" className="shrink-0 text-muted" />
           <input
             ref={input}

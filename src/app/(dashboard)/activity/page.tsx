@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
+import { describeEvent } from "@/lib/activity";
 import {
-  PageTitle,
+  PageHeader,
   Panel,
   Empty,
   StatusBadge,
@@ -39,10 +40,9 @@ export default async function Activity() {
   [jobs, tools, logs].forEach((result) => assertData(result.error));
   return (
     <>
-      <PageTitle
-        eyebrow="A CLEAR TRAIL"
-        title="Every step, accounted for."
-        description="Inspect the latest 100 entries in each log. All times are shown in Sri Lanka time."
+      <PageHeader
+        title="Activity log"
+        description="The latest 100 entries in each log. Times are in Sri Lanka time."
       />
       <Panel title="Processing jobs">
         {!jobs.data?.length ? (
@@ -123,7 +123,12 @@ export default async function Activity() {
                 <td>
                   <time dateTime={log.created_at}>{date(log.created_at)}</time>
                 </td>
-                <td>{log.event.replaceAll("_", " ").replaceAll(".", " · ")}</td>
+                <td>
+                  <span className="block font-medium text-ink">
+                    {describeEvent(log.event).text}
+                  </span>
+                  <code className="text-muted">{log.event}</code>
+                </td>
                 <td>
                   <code>{log.entity_id ?? "—"}</code>
                 </td>

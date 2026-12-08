@@ -5,33 +5,42 @@ import { ConversationMessage } from "@/components/conversations/message";
 import { RefreshButton } from "@/components/conversations/refresh-button";
 import { ChatScroll } from "@/components/conversations/chat-scroll";
 import { ConversationDisclosure } from "@/components/conversations/conversation-disclosure";
-import { ChevronDown } from "lucide-react";
-import { Panel, Empty, WhatsAppIcon, assertData, date } from "@/components/ui";
+import { ChevronDown, TriangleAlert } from "lucide-react";
+import {
+  Panel,
+  PageHeader,
+  Empty,
+  WhatsAppIcon,
+  assertData,
+  date,
+} from "@/components/ui";
+import type { ConversationMessageData } from "@/lib/types/conversation";
+
+/** Messages loaded per conversation (newest); the count shows the full total. */
+const MESSAGES_SHOWN = 40;
 
 export default async function Conversations() {
   const { db, workspace } = await requireAdmin();
   const result = await db
     .from("conversations")
-    .select("*,contacts(display_name,phone)")
+    // Each conversation gets its own latest messages and its true total.
+    .select(
+      "*,contacts(display_name,phone),total:messages(count),messages(*,agent_jobs(id,status,attempts,error,tool_executions(tool,outcome,duration_ms),delivery_outbox(status,error)))",
+    )
     .eq("workspace_id", workspace)
+    .order("created_at", { referencedTable: "messages", ascending: false })
+    .limit(MESSAGES_SHOWN, { referencedTable: "messages" })
     .order("created_at", { ascending: false })
     .limit(50);
   assertData(result.error);
-  const history = await db
-    .from("messages")
-    .select(
-      "*,agent_jobs(id,status,attempts,error,tool_executions(tool,outcome,duration_ms),delivery_outbox(status,error))",
-    )
-    .eq("workspace_id", workspace)
-    .order("created_at", { ascending: false })
-    .limit(200);
-  assertData(history.error);
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-bold tracking-tight text-ink">Conversations</h1>
+      <PageHeader
+        title="Conversations"
+        description="Activated WhatsApp requests and replies, newest activity first."
+      >
         <RefreshButton />
-      </div>
+      </PageHeader>
       {!result.data?.length ? (
         <Panel title="Conversation history">
           <Empty
@@ -41,9 +50,9 @@ export default async function Conversations() {
         </Panel>
       ) : (
         <div className="space-y-3">
-          {byLatestActivity(result.data, history.data ?? []).map((conversation) => {
-            const messages =
-              history.data?.filter((m) => m.conversation_id === conversation.id) ?? [];
+          {byLatestActivity(result.data).map((conversation) => {
+            const messages: ConversationMessageData[] = conversation.messages ?? [];
+            const total: number = conversation.total?.[0]?.count ?? messages.length;
             const latest = messages[0]; // newest first
             const name = conversation.contacts?.display_name ?? "Contact";
             const latestJob = messages.find((m) => m.role === "user")?.agent_jobs;
@@ -82,18 +91,21 @@ export default async function Conversations() {
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-[11px] text-muted">
+                    <span className="text-xs text-muted">
                       {latest ? date(latest.created_at) : ""}
                     </span>
                     <span className="flex items-center gap-1.5">
                       {attention && (
-                        <span
-                          title={`Latest request: ${job.status.replaceAll("_", " ")}`}
-                          className="size-2 rounded-full bg-danger"
-                        />
+                        <span className="inline-flex items-center gap-1 rounded-md border border-danger/20 bg-danger-soft px-1.5 py-0.5 text-xs font-semibold text-danger">
+                          <TriangleAlert size={12} aria-hidden="true" />
+                          {job.status === "retry" ? "Retrying" : "Failed"}
+                        </span>
                       )}
-                      <span className="rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-muted tabular-nums">
-                        {messages.length}
+                      <span className="rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold text-muted tabular-nums">
+                        {total}
+                        <span className="sr-only">
+                          {total === 1 ? " message" : " messages"}
+                        </span>
                       </span>
                     </span>
                   </span>
@@ -105,6 +117,11 @@ export default async function Conversations() {
                 </summary>
                 <div>
                   <ChatScroll label={`Messages with ${name}`}>
+                    {total > messages.length && (
+                      <p className="py-1 text-center text-xs text-muted">
+                        Showing the latest {messages.length} of {total} messages.
+                      </p>
+                    )}
                     {[...messages].reverse().map((message) => (
                       <ConversationMessage key={message.id} message={message} />
                     ))}
@@ -113,6 +130,7 @@ export default async function Conversations() {
                     <ActionForm
                       action={clearHistory}
                       successMessage="Conversation history deleted and memory reset."
+                      feedback="toast"
                     >
                       <input type="hidden" name="id" value={conversation.id} />
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -124,6 +142,7 @@ export default async function Conversations() {
                           size="small"
                           pendingLabel="Deleting history…"
                           confirmMessage="Delete this contact’s conversation history and reset memory? This cannot be undone."
+                          confirmLabel="Delete history"
                         >
                           Delete history & reset
                         </SubmitButton>
@@ -146,15 +165,10 @@ function initials(name: string) {
 }
 
 /** Most recently active conversation first (latest message, else creation time). */
-function byLatestActivity<C extends { id: string; created_at: string }>(
-  conversations: C[],
-  messages: { conversation_id: string; created_at: string }[],
-) {
-  const latest = new Map<string, string>();
-  for (const m of messages) {
-    const current = latest.get(m.conversation_id);
-    if (!current || m.created_at > current) latest.set(m.conversation_id, m.created_at);
-  }
-  const at = (c: C) => Date.parse(latest.get(c.id) ?? c.created_at);
+function byLatestActivity<
+  C extends { created_at: string; messages?: { created_at: string }[] | null },
+>(conversations: C[]) {
+  // Messages arrive newest first, so the first one is the latest.
+  const at = (c: C) => Date.parse(c.messages?.[0]?.created_at ?? c.created_at);
   return [...conversations].sort((a, b) => at(b) - at(a));
 }

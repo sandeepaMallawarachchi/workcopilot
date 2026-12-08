@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, KeyRound, Lock, Mail, Mic } from "lucide-react";
+import { ChevronDown, KeyRound, Lock, Mail, Mic } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { SiGithub, SiGitlab } from "react-icons/si";
 import { cn } from "@/lib/utils";
@@ -56,13 +56,19 @@ export function TaskSelect({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const listId = useId();
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // Escape closes and returns focus to the trigger.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", esc);
     return () => {
@@ -100,14 +106,14 @@ export function TaskSelect({
     <div ref={root} className="relative min-w-0 flex-1">
       <button
         type="button"
-        aria-haspopup="listbox"
+        ref={trigger}
         aria-expanded={open}
         aria-controls={listId}
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex min-h-11 w-full items-center gap-2 rounded-xl border bg-canvas px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          value.length || allowEmpty ? "border-border" : "border-danger/40",
+          "flex min-h-11 w-full items-center gap-2 rounded-xl border bg-surface px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          value.length || allowEmpty ? "border-control" : "border-danger",
           "disabled:cursor-not-allowed disabled:opacity-50",
         )}
       >
@@ -141,9 +147,7 @@ export function TaskSelect({
       {open && (
         <div
           id={listId}
-          role="listbox"
-          aria-multiselectable="true"
-          className="absolute z-30 mt-1.5 max-h-72 w-full min-w-64 overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+          className="absolute z-30 mt-1.5 max-h-80 w-full min-w-64 overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1.5 shadow-lg"
         >
           {groups.length === 0 && (
             <p className="px-3 py-2.5 text-xs text-muted">
@@ -153,11 +157,11 @@ export function TaskSelect({
           {groups.map(([provider, tasks]) => {
             const all = tasks.every((t) => value.includes(t.id));
             return (
-              <div key={provider} className="py-1 first:pt-0 last:pb-0">
+              <fieldset key={provider} className="py-1 first:pt-0 last:pb-0">
                 <div className="flex items-center justify-between px-2.5 py-1.5">
-                  <span className="flex items-center gap-2 text-xs font-semibold text-ink">
+                  <legend className="float-left flex items-center gap-2 text-xs font-semibold text-ink">
                     {GROUP_ICONS[provider]} {GROUP_NAMES[provider]}
-                  </span>
+                  </legend>
                   {tasks.length > 1 && !tasks.every((t) => locked.includes(t.id)) && (
                     <button
                       type="button"
@@ -168,49 +172,45 @@ export function TaskSelect({
                             : [...new Set([...value, ...tasks.map((t) => t.id)])],
                         )
                       }
-                      className="rounded text-[11px] font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                      className="min-h-8 rounded px-1 text-xs font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       {all ? "Clear" : "Select all"}
+                      <span className="sr-only"> {GROUP_NAMES[provider]}</span>
                     </button>
                   )}
                 </div>
                 {tasks.map((t) => {
-                  const on = value.includes(t.id) || locked.includes(t.id);
                   const isLocked = locked.includes(t.id);
+                  const on = value.includes(t.id) || isLocked;
                   return (
-                    <button
+                    <label
                       key={t.id}
-                      type="button"
-                      role="option"
-                      aria-selected={on}
-                      aria-disabled={isLocked}
                       title={isLocked ? "Included by All integrations" : undefined}
-                      onClick={() => toggle(t.id)}
                       className={cn(
-                        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink focus-visible:bg-accent-soft focus-visible:outline-none",
-                        isLocked ? "cursor-default opacity-60" : "hover:bg-accent-soft",
+                        "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink has-[:focus-visible]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent",
+                        isLocked
+                          ? "cursor-default opacity-70"
+                          : "cursor-pointer hover:bg-accent-soft",
                       )}
                     >
-                      <span
-                        className={cn(
-                          "grid size-4 shrink-0 place-items-center rounded border",
-                          on ? "border-accent bg-accent text-white" : "border-border",
-                        )}
-                      >
-                        {on && <Check size={12} aria-hidden="true" />}
-                      </span>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        disabled={isLocked}
+                        onChange={() => toggle(t.id)}
+                        className="size-4 shrink-0 cursor-pointer rounded border-control accent-accent disabled:cursor-default"
+                      />
                       {t.label}
                       {isLocked && (
-                        <Lock
-                          size={12}
-                          aria-hidden="true"
-                          className="ml-auto text-muted"
-                        />
+                        <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted">
+                          <Lock size={12} aria-hidden="true" />
+                          <span className="sr-only">Included by All integrations</span>
+                        </span>
                       )}
-                    </button>
+                    </label>
                   );
                 })}
-              </div>
+              </fieldset>
             );
           })}
         </div>

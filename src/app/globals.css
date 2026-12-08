@@ -6,9 +6,13 @@
   --bg: #f7f8fd;
   --surface: #ffffff;
   --text: #14182e;
-  --muted: #66718a;
+  --muted: #5f6a83;
   --line: #e3e7f2;
+  /* Edges of inputs and other controls: at least 3:1 (WCAG 1.4.11). */
+  --control: #868ea6;
   --accent: #5134c9;
+  /* Ticks, knobs and text on solid accent fills. */
+  --on-accent: #ffffff;
   --soft: #eeedff;
   --danger: #b43e47;
   --danger-soft: #fff1f2;
@@ -20,7 +24,9 @@
   --text: #eef1ff;
   --muted: #a3aec9;
   --line: #293451;
+  --control: #64708f;
   --accent: #b7aeff;
+  --on-accent: #0b1020;
   --soft: #242044;
   --danger: #fda4af;
   --danger-soft: #351b2b;
@@ -32,6 +38,8 @@
   --color-ink: var(--text);
   --color-muted: var(--muted);
   --color-border: var(--line);
+  --color-control: var(--control);
+  --color-on-accent: var(--on-accent);
   --color-accent: var(--accent);
   --color-accent-soft: var(--soft);
   --color-danger: var(--danger);

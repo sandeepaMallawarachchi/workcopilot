@@ -141,7 +141,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           <BrandLogo variant="dark" />
         </Link>
         <div className="max-w-lg">
-          <p className="mb-5 text-[10px] font-semibold tracking-[0.2em] text-cyan-200 [animation-delay:120ms] motion-safe:animate-fade-up">
+          <p className="mb-5 text-xs font-semibold tracking-[0.2em] text-cyan-200 [animation-delay:120ms] motion-safe:animate-fade-up">
             BEYOND ANSWERS. INTO ACTION.
           </p>
           <h1 className="text-4xl leading-[1.15] font-semibold tracking-tight [animation-delay:220ms] motion-safe:animate-fade-up sm:text-5xl xl:text-6xl">
@@ -172,7 +172,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         <div className="w-full max-w-sm [animation-delay:150ms] motion-safe:animate-fade-up">
           {children}
         </div>
-        <footer className="mt-12 flex w-full max-w-sm flex-col items-center gap-2 text-center text-[11px] text-muted lg:absolute lg:bottom-6 lg:mt-0">
+        <footer className="mt-12 flex w-full max-w-sm flex-col items-center gap-2 text-center text-xs text-muted lg:absolute lg:bottom-6 lg:mt-0">
           <nav aria-label="Legal" className="flex items-center gap-3">
             <Link
               href="/privacy"

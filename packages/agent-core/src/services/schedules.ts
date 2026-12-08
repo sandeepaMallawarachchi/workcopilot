@@ -73,6 +73,16 @@ export type ScheduleInput = {
   enabled: boolean;
 };
 
+/** A validation error about one form field (shown under that field). */
+export class FieldError extends Error {
+  constructor(
+    readonly field: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Validates the dashboard form. Throws with a readable message. */
@@ -83,15 +93,17 @@ export function parseSchedule(form: {
   const text = (k: string) => String(form.get(k) ?? "").trim();
   const name = text("name");
   if (!name || name.length > 80)
-    throw new Error("Give the schedule a name (up to 80 characters).");
+    throw new FieldError("name", "Give the schedule a name (up to 80 characters).");
   const contact_id = text("contact_id");
-  if (!UUID.test(contact_id)) throw new Error("Choose who receives it.");
+  if (!UUID.test(contact_id))
+    throw new FieldError("contact_id", "Choose who receives it.");
   const prompt = text("prompt");
-  if (!prompt) throw new Error("Write what the assistant should do.");
-  if (prompt.length > 2000) throw new Error("Keep the request under 2,000 characters.");
+  if (!prompt) throw new FieldError("prompt", "Write what the assistant should do.");
+  if (prompt.length > 2000)
+    throw new FieldError("prompt", "Keep the request under 2,000 characters.");
   const run_time = text("run_time");
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(run_time))
-    throw new Error("Choose a valid time.");
+    throw new FieldError("run_time", "Choose a valid time.");
   const days = [
     ...new Set(
       form
@@ -100,7 +112,7 @@ export function parseSchedule(form: {
         .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6),
     ),
   ].sort();
-  if (!days.length) throw new Error("Pick at least one day.");
+  if (!days.length) throw new FieldError("days", "Pick at least one day.");
   return {
     name,
     contact_id,
@@ -124,4 +136,17 @@ export function runState(
   if (outbox.some((o) => o.status === "waiting")) return "waiting";
   if (outbox.length && outbox.every((o) => o.status === "sent")) return "delivered";
   return "queued";
+}
+
+/** "in 45 min", "in 3 h 20 min", "in 2 days" (null when in the past). */
+export function untilText(iso: string | null | undefined, now = Date.now()) {
+  if (!iso) return null;
+  const minutes = Math.round((Date.parse(iso) - now) / 60000);
+  if (!Number.isFinite(minutes) || minutes < 0) return null;
+  if (minutes < 1) return "any moment";
+  if (minutes < 60) return `in ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `in ${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
+  const days = Math.round(hours / 24);
+  return `in ${days} day${days === 1 ? "" : "s"}`;
 }

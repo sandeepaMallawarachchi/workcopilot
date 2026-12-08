@@ -1,8 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { TriangleAlert } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { Field, Input, Select, Switch, Textarea } from "@/components/ui/form";
+import {
+  Field,
+  FieldError,
+  Input,
+  RequiredMark,
+  Select,
+  Switch,
+  Textarea,
+} from "@/components/ui/form";
+import { useFieldError } from "@/components/forms/field-errors";
 import { saveSchedule } from "@/app/(dashboard)/schedules/actions";
 import { cn } from "@/lib/utils";
 import {
@@ -32,7 +42,7 @@ export function ScheduleForm({
   prefixes,
   defaults,
 }: {
-  contacts: { id: string; display_name: string; phone: string }[];
+  contacts: { id: string; display_name: string; phone: string; ai_access?: boolean }[];
   /** Main prefix and shortcuts, offered as quick inserts. */
   prefixes: string[];
   defaults?: ScheduleDefaults;
@@ -41,6 +51,8 @@ export function ScheduleForm({
   const [days, setDays] = useState<number[]>(defaults?.days ?? [0, 1, 2, 3, 4, 5, 6]);
   const [time, setTime] = useState(defaults?.run_time?.slice(0, 5) ?? "09:00");
   const [prompt, setPrompt] = useState(defaults?.prompt ?? "");
+  const [contactId, setContactId] = useState(defaults?.contact_id ?? "");
+  const chosen = contacts.find((c) => c.id === contactId);
   const toggle = (d: number) =>
     setDays((now) => (now.includes(d) ? now.filter((x) => x !== d) : [...now, d]));
   const same = (a: number[], b: number[]) =>
@@ -60,6 +72,7 @@ export function ScheduleForm({
               setDays([0, 1, 2, 3, 4, 5, 6]);
               setTime("09:00");
               setPrompt("");
+              setContactId("");
             }
       }
       className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6"
@@ -75,7 +88,12 @@ export function ScheduleForm({
         />
       </Field>
       <Field label="Send to" hint="The contact's access rules apply to every run.">
-        <Select name="contact_id" required defaultValue={defaults?.contact_id ?? ""}>
+        <Select
+          name="contact_id"
+          required
+          value={contactId}
+          onChange={(e) => setContactId(e.target.value)}
+        >
           <option value="" disabled>
             Choose a contact…
           </option>
@@ -85,6 +103,13 @@ export function ScheduleForm({
             </option>
           ))}
         </Select>
+        {chosen && chosen.ai_access === false && (
+          <span className="flex items-start gap-1.5 text-xs leading-5 font-medium text-danger">
+            <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+            {chosen.display_name} isn’t allowed to use the AI, so runs won’t start. Turn
+            on “Allow AI” under Contacts.
+          </span>
+        )}
       </Field>
 
       <div className="flex flex-col gap-2 sm:col-span-2">
@@ -112,7 +137,7 @@ export function ScheduleForm({
                 type="button"
                 onClick={() => insertPrefix(p)}
                 className={cn(
-                  "rounded-md border px-2 py-0.5 font-mono text-[11px] transition focus-visible:outline-2 focus-visible:outline-accent",
+                  "rounded-md border px-2 py-0.5 font-mono text-xs transition focus-visible:outline-2 focus-visible:outline-accent",
                   prompt.toLowerCase().startsWith(p.toLowerCase() + " ")
                     ? "border-accent/40 bg-accent-soft text-accent"
                     : "border-border bg-canvas text-muted hover:text-ink",
@@ -135,13 +160,12 @@ export function ScheduleForm({
         />
       </Field>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-ink">Days</legend>
+      <DaysFieldset>
         <div className="flex flex-wrap gap-1.5">
           {WEEKDAYS.map((d) => (
             <label
               key={d.value}
-              className="cursor-pointer rounded-lg border border-border bg-canvas px-2.5 py-2 text-xs font-semibold text-muted transition select-none has-[:checked]:border-accent/40 has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent motion-reduce:transition-none"
+              className="min-h-10 min-w-11 cursor-pointer rounded-lg border border-control bg-surface px-2.5 py-2.5 text-center text-xs font-semibold text-muted transition select-none has-[:checked]:border-accent/40 has-[:checked]:bg-accent-soft has-[:checked]:text-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent motion-reduce:transition-none"
             >
               <input
                 type="checkbox"
@@ -163,13 +187,13 @@ export function ScheduleForm({
               type="button"
               onClick={() => setDays(p.days)}
               aria-pressed={same(days, p.days)}
-              className="rounded font-semibold text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent aria-pressed:text-accent"
+              className="min-h-8 rounded px-1 font-semibold text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent aria-pressed:text-accent aria-pressed:underline aria-pressed:underline-offset-4"
             >
               {p.label}
             </button>
           ))}
         </div>
-      </fieldset>
+      </DaysFieldset>
 
       <div className="sm:col-span-2">
         <Switch
@@ -190,5 +214,25 @@ export function ScheduleForm({
         </SubmitButton>
       </div>
     </ActionForm>
+  );
+}
+
+/** The weekday group, with the server's "days" error under it. */
+function DaysFieldset({ children }: { children: React.ReactNode }) {
+  const error = useFieldError("days");
+  const id = useId();
+  return (
+    <fieldset
+      className="flex flex-col gap-2"
+      aria-describedby={error ? id : undefined}
+      aria-invalid={error ? true : undefined}
+    >
+      <legend className="mb-2 text-sm font-semibold text-ink">
+        Days
+        <RequiredMark />
+      </legend>
+      {children}
+      <FieldError id={id} message={error} />
+    </fieldset>
   );
 }

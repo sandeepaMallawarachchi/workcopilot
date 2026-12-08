@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { updateContact } from "@/app/actions";
 import { ActionForm, SubmitButton } from "@/components/forms/action-form";
-import { Empty, Badge, assertData, WhatsAppIcon } from "@/components/ui";
+import { Empty, Badge, PageHeader, assertData, WhatsAppIcon } from "@/components/ui";
 import { AccessSummary } from "@/components/contacts/contact-access";
 import { AddContactDialog } from "@/components/contacts/add-contact-dialog";
 import { storedResources } from "../../../../packages/agent-core/src/services/shortcuts";
@@ -29,17 +29,12 @@ export default async function Contacts() {
     usage.data?.find((item) => item.contact_id === id)?.messages?.[0]?.count ?? 0;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-ink">
-            Contacts{data?.length ? ` · ${data.length}` : ""}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Who can use your assistant, and which integrations each person can reach.
-          </p>
-        </div>
+      <PageHeader
+        title={`Contacts${data?.length ? ` · ${data.length}` : ""}`}
+        description="Who can use your assistant, and which integrations each person can reach."
+      >
         <AddContactDialog />
-      </div>
+      </PageHeader>
 
       {!data?.length ? (
         <div className="rounded-2xl border border-dashed border-border bg-surface/60">
@@ -94,7 +89,7 @@ export default async function Contacts() {
                   </Badge>
                 </div>
 
-                <dl className="grid grid-cols-3 gap-2 rounded-xl bg-canvas/60 px-3 py-2.5 text-center text-[11px]">
+                <dl className="grid grid-cols-3 gap-2 rounded-xl bg-canvas/60 px-3 py-2.5 text-center text-xs">
                   <div>
                     <dt className="text-muted">Messages</dt>
                     <dd className="mt-0.5 font-semibold text-ink tabular-nums">
@@ -130,6 +125,7 @@ export default async function Contacts() {
                       action={updateContact}
                       key={operation}
                       successMessage="Contact updated."
+                      feedback="toast"
                       className={operation === "delete" ? "ml-auto" : undefined}
                     >
                       <input type="hidden" name="id" value={contact.id} />
@@ -144,6 +140,7 @@ export default async function Contacts() {
                             ? `Remove ${contact.display_name}? This also deletes their stored conversation history.`
                             : undefined
                         }
+                        confirmLabel="Remove contact"
                       >
                         {label}
                       </SubmitButton>

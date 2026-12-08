@@ -11,6 +11,7 @@ import {
 import type { ScheduleRun } from "@/lib/schedules/runs";
 import {
   describeSchedule,
+  untilText,
   windowClosesAt,
 } from "../../../packages/agent-core/src/services/schedules";
 
@@ -69,7 +70,7 @@ export function ScheduleCard({
         {task.prompt}
       </p>
 
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
         <div className="min-w-0">
           <dt className="text-muted">Send to</dt>
           <dd className="mt-0.5 inline-flex max-w-full items-center gap-1.5 font-semibold text-ink">
@@ -79,8 +80,17 @@ export function ScheduleCard({
         </div>
         <div className="min-w-0">
           <dt className="text-muted">Next run</dt>
-          <dd className="mt-0.5 truncate font-semibold text-ink">
-            {task.enabled && task.next_run_at ? date(task.next_run_at) : "—"}
+          <dd className="mt-0.5 font-semibold text-ink">
+            {task.enabled && task.next_run_at ? (
+              <>
+                {untilText(task.next_run_at) ?? "Due now"}
+                <span className="block font-normal text-muted">
+                  {date(task.next_run_at)}
+                </span>
+              </>
+            ) : (
+              "Paused"
+            )}
           </dd>
         </div>
         <div className="col-span-2 min-w-0">
@@ -103,19 +113,23 @@ export function ScheduleCard({
       </dl>
 
       {lastRun && (
-        <p className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
           Last run {date(lastRun.createdAt)} <RunStateBadge state={lastRun.state} />
         </p>
       )}
 
       <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
-        <ActionForm action={runScheduleNow} successMessage="Running now.">
+        <ActionForm
+          action={runScheduleNow}
+          successMessage="Running now."
+          feedback="toast"
+        >
           <input type="hidden" name="id" value={task.id} />
           <SubmitButton size="small" pendingLabel="Starting…">
             Run now
           </SubmitButton>
         </ActionForm>
-        <ActionForm action={setScheduleEnabled}>
+        <ActionForm action={setScheduleEnabled} feedback="toast">
           <input type="hidden" name="id" value={task.id} />
           <input type="hidden" name="enabled" value={String(!task.enabled)} />
           <SubmitButton variant="secondary" size="small" pendingLabel="Saving…">
@@ -128,13 +142,14 @@ export function ScheduleCard({
         >
           <Pencil size={13} aria-hidden="true" /> Edit
         </Link>
-        <ActionForm action={deleteSchedule} className="ml-auto">
+        <ActionForm action={deleteSchedule} className="ml-auto" feedback="toast">
           <input type="hidden" name="id" value={task.id} />
           <SubmitButton
             variant="danger"
             size="small"
             pendingLabel="Deleting…"
             confirmMessage={`Delete “${task.name}”? Past runs stay in Conversations.`}
+            confirmLabel="Delete schedule"
           >
             Delete
           </SubmitButton>

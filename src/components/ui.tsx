@@ -14,7 +14,7 @@ import {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-2.5 text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
+    <p className="mb-2.5 text-xs font-bold tracking-[0.18em] text-accent uppercase">
       {children}
     </p>
   );
@@ -40,6 +40,26 @@ export function PageTitle({
         <p className="mt-2.5 text-sm leading-7 text-muted">{description}</p>
       </div>
       {children}
+    </div>
+  );
+}
+/** Standard header for app screens: title, one-line purpose, optional actions. */
+export function PageHeader({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-lg font-bold tracking-tight text-ink">{title}</h1>
+        <p className="mt-1 text-sm text-muted">{description}</p>
+      </div>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
@@ -82,7 +102,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold leading-4",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold leading-4",
         tones[resolved],
       )}
     >
@@ -208,7 +228,7 @@ export function DataTable({
       tabIndex={0}
       className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
     >
-      <table className="w-full min-w-150 border-collapse text-left text-xs [&_code]:text-[11px] [&_td]:max-w-80 [&_td]:border-t [&_td]:border-border [&_td]:px-5 [&_td]:py-4 [&_td]:leading-6 [&_td]:break-words [&_tr]:transition-colors [&_tbody_tr:hover]:bg-canvas/70">
+      <table className="w-full min-w-150 border-collapse text-left text-xs [&_td]:max-w-80 [&_td]:border-t [&_td]:border-border [&_td]:px-5 [&_td]:py-4 [&_td]:leading-6 [&_td]:break-words [&_tr]:transition-colors [&_tbody_tr:hover]:bg-canvas/70">
         <caption className="sr-only">{label}</caption>
         <thead className="bg-canvas text-muted">
           <tr>
@@ -216,7 +236,7 @@ export function DataTable({
               <th
                 key={column}
                 scope="col"
-                className="px-5 py-3 text-[11px] font-semibold whitespace-nowrap"
+                className="px-5 py-3 text-xs font-semibold whitespace-nowrap"
               >
                 {column}
               </th>

@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { Empty, Panel, PanelNote } from "@/components/ui";
+import { Empty, PageHeader, Panel, PanelNote } from "@/components/ui";
 import { RefreshButton } from "@/components/conversations/refresh-button";
 import { ScheduleForm } from "@/components/schedules/schedule-form";
 import { ScheduleCard, type ScheduleRow } from "@/components/schedules/schedule-card";
@@ -19,7 +19,7 @@ export default async function Schedules() {
       .order("created_at"),
     db
       .from("contacts")
-      .select("id,display_name,phone")
+      .select("id,display_name,phone,ai_access")
       .eq("workspace_id", workspace)
       .eq("active", true)
       .order("display_name"),
@@ -40,18 +40,12 @@ export default async function Schedules() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-ink">
-            Schedules{rows.length ? ` · ${rows.length}` : ""}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Requests the assistant runs on its own and sends on WhatsApp, such as a daily
-            report at 9:00.
-          </p>
-        </div>
+      <PageHeader
+        title={`Schedules${rows.length ? ` · ${rows.length}` : ""}`}
+        description="Requests the assistant runs on its own and sends on WhatsApp, such as a daily report at 9:00."
+      >
         <RefreshButton label="Refresh schedules" />
-      </div>
+      </PageHeader>
 
       {!migrated && (
         <p

@@ -11,7 +11,7 @@ export function AgentHero({ enabled }: { enabled: boolean }) {
       className="relative isolate grid overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_95%_0%,#6438c95c,transparent_60%),radial-gradient(ellipse_at_65%_120%,#0075ce52,transparent_60%)] bg-slate-950 text-white xl:grid-cols-2"
     >
       <div className="relative z-10 p-6 sm:p-9">
-        <p className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-cyan-200 motion-safe:animate-fade-up">
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-cyan-200 motion-safe:animate-fade-up">
           <span aria-hidden="true" className="relative flex size-1.5">
             <span className="absolute inline-flex size-full rounded-full bg-cyan-300 opacity-70 motion-safe:animate-ping" />
             <span className="relative inline-flex size-1.5 rounded-full bg-cyan-300" />
@@ -66,12 +66,12 @@ export function AgentHero({ enabled }: { enabled: boolean }) {
 
         <div className="absolute top-16 left-[4%] grid size-21 -rotate-8 place-content-center justify-items-center gap-2 rounded-2xl border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float">
           <SiWhatsapp size={28} color="#25D366" />
-          <span className="text-[10px]">WhatsApp</span>
+          <span className="text-xs">WhatsApp</span>
         </div>
 
         <div className="grid size-28 place-content-center justify-items-center gap-3 rounded-3xl border border-indigo-300/40 bg-linear-to-br from-indigo-500/50 to-purple-500/40 shadow-[0_0_60px_#5c74ff20] motion-safe:animate-glow">
           <BrandMark />
-          <span className="text-[10px] font-semibold text-indigo-100">WorkCopilot</span>
+          <span className="text-xs font-semibold text-indigo-100">WorkCopilot</span>
         </div>
 
         <div className="absolute right-[4%] bottom-18 grid size-21 rotate-8 place-content-center justify-items-center gap-2 rounded-2xl border border-white/15 bg-white/8 text-indigo-100 shadow-lg backdrop-blur-sm motion-safe:animate-float-late">
@@ -79,10 +79,10 @@ export function AgentHero({ enabled }: { enabled: boolean }) {
             <SiGithub size={20} />
             <SiGitlab size={20} color="#FC6D26" />
           </span>
-          <span className="text-[9px]">Your repositories</span>
+          <span className="text-xs">Your repositories</span>
         </div>
 
-        <p className="absolute bottom-6 flex items-center gap-2 text-[10px] text-indigo-200">
+        <p className="absolute bottom-6 flex items-center gap-2 text-xs text-indigo-200">
           <ShieldCheck size={13} />
           Verified. Authorized. Read-only.
         </p>

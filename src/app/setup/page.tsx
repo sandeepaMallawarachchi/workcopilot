@@ -47,7 +47,7 @@ export default function Setup() {
         Continue to sign in <ArrowRight size={16} aria-hidden="true" />
       </Link>
       <p className="mt-5 text-center text-xs leading-6 text-muted">
-        Full instructions in <code className="text-[11px]">docs/DEPLOYMENT.md</code>.
+        Full instructions in <code className="text-xs">docs/DEPLOYMENT.md</code>.
       </p>
     </AuthLayout>
   );

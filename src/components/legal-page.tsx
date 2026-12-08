@@ -35,7 +35,7 @@ export function LegalPage({
         </div>
       </header>
       <article className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-        <p className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
+        <p className="text-xs font-bold tracking-[0.18em] text-accent uppercase">
           WorkCopilot · Legal and support
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>

@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { ChevronRight, Mail } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
-import { Badge, StatusBadge, ProviderIcon, date, assertData } from "@/components/ui";
+import {
+  Badge,
+  PageHeader,
+  StatusBadge,
+  ProviderIcon,
+  date,
+  assertData,
+} from "@/components/ui";
 
 const providers = [
   {
@@ -43,12 +50,10 @@ export default async function Integrations() {
 
   return (
     <>
-      <div>
-        <h1 className="text-lg font-bold tracking-tight text-ink">Integrations</h1>
-        <p className="mt-1 text-sm text-muted">
-          Choose what your agent can read. Open a service to configure it.
-        </p>
-      </div>
+      <PageHeader
+        title="Integrations"
+        description="Choose what your agent can read. Open a service to configure it."
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {providers.map((p) => {

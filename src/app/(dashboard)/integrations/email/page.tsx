@@ -86,6 +86,7 @@ export default async function EmailSettings() {
                       <ActionForm
                         action={retestMailbox}
                         successMessage="Connection works."
+                        feedback="toast"
                       >
                         <input type="hidden" name="id" value={box.id} />
                         <SubmitButton
@@ -99,6 +100,7 @@ export default async function EmailSettings() {
                       <ActionForm
                         action={removeMailbox}
                         successMessage="Mailbox removed."
+                        feedback="toast"
                       >
                         <input type="hidden" name="id" value={box.id} />
                         <SubmitButton
@@ -106,6 +108,7 @@ export default async function EmailSettings() {
                           size="small"
                           pendingLabel="Removing…"
                           confirmMessage={`Remove ${box.address}? Its saved password is deleted.`}
+                          confirmLabel="Remove mailbox"
                         >
                           Remove
                         </SubmitButton>

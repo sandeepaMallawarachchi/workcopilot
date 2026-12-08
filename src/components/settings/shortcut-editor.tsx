@@ -113,7 +113,7 @@ export function ShortcutEditor({
             {mainPrefix}
           </span>
           <span className="text-sm text-muted">All connected tools</span>
-          <span className="ml-auto text-[11px] text-muted">Change in Agent controls</span>
+          <span className="ml-auto text-xs text-muted">Change in Agent controls</span>
         </div>
 
         {rows.map((row) => {
@@ -127,9 +127,9 @@ export function ShortcutEditor({
                 </label>
                 <div
                   className={cn(
-                    "flex min-h-11 items-center rounded-xl border bg-canvas px-3 font-mono text-sm sm:w-36",
-                    dup || invalid ? "border-danger/50" : "border-border",
-                    "focus-within:border-accent/50 focus-within:ring-2 focus-within:ring-accent/15",
+                    "flex min-h-11 items-center rounded-xl border bg-surface px-3 font-mono text-sm sm:w-36",
+                    dup || invalid ? "border-danger" : "border-control",
+                    "focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent",
                   )}
                 >
                   <span className="text-muted">@</span>
@@ -191,7 +191,7 @@ export function ShortcutEditor({
           >
             <Plus size={13} aria-hidden="true" /> Custom shortcut
           </button>
-          <span className="ml-auto text-[11px] text-muted">
+          <span className="ml-auto text-xs text-muted">
             {rows.length}/{MAX_SHORTCUTS}
           </span>
         </div>
@@ -212,7 +212,7 @@ export function ShortcutEditor({
             <WhatsAppText text={preview} />
           </div>
         </div>
-        <p className="mt-2 text-[11px] leading-5 text-muted">
+        <p className="mt-2 text-xs leading-5 text-muted">
           Sent once to each new contact before their first reply, and on “{mainPrefix}{" "}
           help”.
         </p>

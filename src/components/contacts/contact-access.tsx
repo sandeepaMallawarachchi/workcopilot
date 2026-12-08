@@ -114,7 +114,7 @@ function Summary({
           </span>
         )}
         {canViewSecrets && (
-          <span className="inline-flex items-center gap-1 rounded-md border border-danger/20 bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger">
+          <span className="inline-flex items-center gap-1 rounded-md border border-danger/20 bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
             <KeyRound size={12} aria-hidden="true" /> Can view secrets
           </span>
         )}
@@ -124,7 +124,7 @@ function Summary({
           {rows.map((r) => (
             <li
               key={r.provider}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-accent-soft px-2 py-0.5 text-[11px] text-ink"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-accent-soft px-2 py-0.5 text-xs text-ink"
             >
               {PROVIDER_ICONS[r.provider]}
               <span className="truncate">{r.text}</span>
@@ -151,14 +151,16 @@ function Mode({
   return (
     <div
       role="radiogroup"
-      className="inline-flex rounded-lg border border-border bg-canvas p-0.5"
+      className="inline-flex rounded-lg border border-control bg-canvas p-0.5"
     >
       {(["all", "selected"] as const).map((v) => (
         <label
           key={v}
           className={cn(
-            "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent motion-reduce:transition-none",
-            value === v ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink",
+            "min-h-9 cursor-pointer rounded-md px-3 py-2 text-xs font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent motion-reduce:transition-none",
+            value === v
+              ? "bg-accent text-on-accent shadow-sm"
+              : "text-muted hover:text-ink",
           )}
         >
           <input
@@ -267,7 +269,7 @@ export function AccessSummary({
     <div className="rounded-xl border border-border bg-canvas/60 p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">
+          <p className="mb-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
             Access
           </p>
           <Summary
@@ -333,6 +335,7 @@ export function AccessEditor({
     <ActionForm
       action={updateContactAccess}
       successMessage="Access saved."
+      feedback="toast"
       className="flex flex-col overflow-visible rounded-2xl border border-border bg-surface shadow-xs"
     >
       <input type="hidden" name="id" value={contactId} />
@@ -362,7 +365,7 @@ export function AccessEditor({
             }}
             role="switch"
             aria-label="All integrations"
-            className="h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-border bg-border transition before:block before:size-5 before:translate-x-0.5 before:rounded-full before:bg-white before:shadow-sm before:transition checked:border-accent checked:bg-accent checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:before:transition-none"
+            className="h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-control bg-canvas transition before:block before:size-4.5 before:translate-x-0.5 before:rounded-full before:bg-control before:shadow-sm before:transition checked:border-accent checked:bg-accent checked:before:translate-x-5 checked:before:bg-on-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:before:transition-none"
           />
         </label>
         <TaskSelect

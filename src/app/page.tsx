@@ -86,7 +86,7 @@ export default function Home() {
       <footer className="mt-auto border-t border-border bg-surface/60">
         <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-5 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-16">
           {/* One row: the tagline is hidden on phones so it fits on one line. */}
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] sm:text-xs">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
             <span className="whitespace-nowrap">
               © {new Date().getFullYear()}
               <span className="hidden sm:inline"> WorkCopilot</span>

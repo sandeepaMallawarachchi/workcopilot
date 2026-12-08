@@ -73,12 +73,12 @@ export function ConversationMessage({ message }: { message: ConversationMessageD
         )}
       >
         {!assistant && message.voice && (
-          <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+          <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent">
             <Mic size={12} aria-hidden="true" /> Voice note · transcribed
           </span>
         )}
         {!assistant && message.scheduled_task_id && (
-          <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+          <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent">
             <CalendarClock size={12} aria-hidden="true" /> Scheduled run
           </span>
         )}
@@ -115,7 +115,7 @@ export function ConversationMessage({ message }: { message: ConversationMessageD
         <time
           dateTime={message.created_at}
           title={date(message.created_at)}
-          className="text-[11px] text-muted"
+          className="text-xs text-muted"
         >
           {time(message.created_at)}
         </time>
@@ -123,12 +123,12 @@ export function ConversationMessage({ message }: { message: ConversationMessageD
           <span key={job.id} className="flex items-center gap-1.5">
             <StatusBadge status={job.status} />
             {job.attempts > 1 && (
-              <span className="text-[11px] text-muted">{job.attempts} attempts</span>
+              <span className="text-xs text-muted">{job.attempts} attempts</span>
             )}
           </span>
         ))}
         {tools.length > 0 && (
-          <details className="group text-[11px] text-muted">
+          <details className="group text-xs text-muted">
             <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded font-semibold hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
               {tools.length} tool {tools.length === 1 ? "call" : "calls"}
               <ChevronDown
@@ -157,7 +157,7 @@ export function ConversationMessage({ message }: { message: ConversationMessageD
           key={issue.id}
           role={issue.danger ? "alert" : "status"}
           className={cn(
-            "mx-1 max-w-full rounded-lg border px-2.5 py-1.5 text-[11px] leading-5",
+            "mx-1 max-w-full rounded-lg border px-2.5 py-1.5 text-xs leading-5",
             issue.danger
               ? "border-danger/20 bg-danger-soft text-danger"
               : "border-sky-500/15 bg-sky-500/10 text-sky-700 dark:text-sky-300",

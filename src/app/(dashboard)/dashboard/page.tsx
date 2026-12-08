@@ -1,4 +1,13 @@
-import { CheckCheck, TriangleAlert, Users, Workflow } from "lucide-react";
+import {
+  CalendarClock,
+  CheckCheck,
+  Mail,
+  TriangleAlert,
+  Users,
+  Workflow,
+} from "lucide-react";
+import { describeEvent } from "@/lib/activity";
+import { cn } from "@/lib/utils";
 import { SiWhatsapp } from "react-icons/si";
 import { requireAdmin } from "@/lib/auth";
 import { AgentHero } from "@/components/dashboard/agent-hero";
@@ -51,6 +60,13 @@ export default async function Dashboard() {
   ]);
   results.forEach((x) => assertData(x.error));
   const [contacts, jobs, success, failed, activity, integrations, settings] = results;
+  // Newer features: tolerate a database without their migrations.
+  const [mailboxes, schedules] = await Promise.all([
+    db.from("mailboxes").select("label,status").eq("workspace_id", workspace),
+    db.from("scheduled_tasks").select("enabled").eq("workspace_id", workspace),
+  ]);
+  const boxes = mailboxes.data ?? [];
+  const activeSchedules = (schedules.data ?? []).filter((t) => t.enabled).length;
   const s = settings.data;
   return (
     <>
@@ -93,6 +109,7 @@ export default async function Dashboard() {
           description="Failed or uncertain delivery"
           icon={TriangleAlert}
           href="/activity"
+          tone="danger"
         />
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[1.2fr_1fr]">
@@ -104,28 +121,43 @@ export default async function Dashboard() {
             />
           ) : (
             <ul className="divide-y divide-border px-5 sm:px-6">
-              {activity.data.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center gap-3 py-4">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
-                  >
-                    <Workflow size={16} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold break-words text-ink">
-                      {item.event.replaceAll(".", " · ").replaceAll("_", " ")}
-                    </p>
-                    <time
-                      dateTime={item.created_at}
-                      className="mt-1 block text-[11px] text-muted"
+              {activity.data.map((item) => {
+                const event = describeEvent(item.event);
+                return (
+                  <li key={item.id} className="flex items-center gap-3 py-4">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "grid size-9 shrink-0 place-items-center rounded-xl",
+                        event.tone === "danger"
+                          ? "bg-danger-soft text-danger"
+                          : event.tone === "positive"
+                            ? "bg-accent-soft text-accent"
+                            : "bg-canvas text-muted",
+                      )}
                     >
-                      {date(item.created_at)}
-                    </time>
-                  </div>
-                  <StatusBadge status={item.event.split(".").at(-1) ?? item.event} />
-                </li>
-              ))}
+                      {event.tone === "danger" ? (
+                        <TriangleAlert size={16} />
+                      ) : event.tone === "positive" ? (
+                        <CheckCheck size={16} />
+                      ) : (
+                        <Workflow size={16} />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold break-words text-ink">
+                        {event.text}
+                      </p>
+                      <time
+                        dateTime={item.created_at}
+                        className="mt-1 block text-xs text-muted"
+                      >
+                        {date(item.created_at)}
+                      </time>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Panel>
@@ -138,7 +170,7 @@ export default async function Dashboard() {
                   <h3 className="text-sm font-semibold text-ink">
                     {connection.provider === "github" ? "GitHub" : "GitLab"}
                   </h3>
-                  <p className="mt-1 text-[11px] text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {connection.allowed_repositories.includes("*")
                       ? connection.provider === "github"
                         ? "All installation repositories"
@@ -149,9 +181,51 @@ export default async function Dashboard() {
                 <StatusBadge status={connection.status} />
               </li>
             ))}
+            <li className="flex flex-wrap items-center gap-3 py-5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-accent">
+                <Mail size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-ink">Email</h3>
+                <p className="mt-1 text-xs text-muted">
+                  {boxes.length
+                    ? boxes.map((b) => b.label).join(", ")
+                    : "No mailboxes connected"}
+                </p>
+              </div>
+              <StatusBadge
+                status={
+                  !boxes.length
+                    ? "disconnected"
+                    : boxes.some((b) => b.status === "error")
+                      ? "error"
+                      : "connected"
+                }
+              />
+            </li>
+            <li className="flex flex-wrap items-center gap-3 py-5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-accent">
+                <CalendarClock size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-ink">
+                  <Link
+                    href="/schedules"
+                    className="rounded hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    Schedules
+                  </Link>
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  {activeSchedules
+                    ? `${activeSchedules} active`
+                    : "Nothing scheduled yet"}
+                </p>
+              </div>
+            </li>
           </ul>
           <PanelNote>
-            Connections only read from repositories you explicitly authorize.
+            Everything is read-only: the agent only reads what you explicitly authorize.
           </PanelNote>
         </Panel>
       </div>

@@ -29,7 +29,7 @@ export default async function EditSchedule({
   const [contacts, settings, runs] = await Promise.all([
     db
       .from("contacts")
-      .select("id,display_name,phone,active")
+      .select("id,display_name,phone,active,ai_access")
       .eq("workspace_id", workspace)
       .order("display_name"),
     db
@@ -72,13 +72,17 @@ export default async function EditSchedule({
             </p>
           </div>
           <div className="flex gap-2">
-            <ActionForm action={runScheduleNow} successMessage="Running now.">
+            <ActionForm
+              action={runScheduleNow}
+              successMessage="Running now."
+              feedback="toast"
+            >
               <input type="hidden" name="id" value={task.id} />
               <SubmitButton size="small" pendingLabel="Starting…">
                 Run now
               </SubmitButton>
             </ActionForm>
-            <ActionForm action={deleteSchedule}>
+            <ActionForm action={deleteSchedule} feedback="toast">
               <input type="hidden" name="id" value={task.id} />
               <input type="hidden" name="redirect" value="list" />
               <SubmitButton
@@ -86,6 +90,7 @@ export default async function EditSchedule({
                 size="small"
                 pendingLabel="Deleting…"
                 confirmMessage={`Delete “${task.name}”? Past runs stay in Conversations.`}
+                confirmLabel="Delete schedule"
               >
                 Delete
               </SubmitButton>

@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { login } from "@/app/actions";
 import { AuthLayout } from "@/components/layout/auth-layout";
 import { SubmitButton } from "@/components/forms/action-form";
-import { Field, Input } from "@/components/ui/form";
+import { Field, Input, RequiredMark } from "@/components/ui/form";
 import { Eyebrow } from "@/components/ui";
 import { PasswordInput } from "@/components/ui/password-input";
 import { loginErrorMessage } from "@/lib/validation/login";
@@ -41,6 +41,7 @@ export default async function Login({
         <div className="flex flex-col gap-2">
           <label htmlFor="login-password" className="text-sm font-semibold text-ink">
             Password
+            <RequiredMark />
           </label>
           <PasswordInput
             id="login-password"

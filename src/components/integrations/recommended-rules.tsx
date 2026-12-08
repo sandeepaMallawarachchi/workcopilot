@@ -38,7 +38,7 @@ export function RecommendedRules({
           <Plus size={13} aria-hidden="true" /> Add to my rules
         </button>
       </div>
-      <p className="mt-1 text-[11px] leading-5 text-muted">
+      <p className="mt-1 text-xs leading-5 text-muted">
         Nothing is blocked unless you add it. Without these, the agent can read .env files
         and keys in allowed repositories and send their contents to the AI provider and
         WhatsApp.
@@ -47,7 +47,7 @@ export function RecommendedRules({
         {rules.map((rule) => (
           <li
             key={rule}
-            className="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-[11px] text-muted"
+            className="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-muted"
           >
             {rule}
           </li>
