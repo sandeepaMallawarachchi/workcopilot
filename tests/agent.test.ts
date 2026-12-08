@@ -984,3 +984,63 @@ describe("WhatsApp formatting", () => {
     expect(toWhatsApp(code)).toBe("```\nconst a = **b** | c;\n```");
   });
 });
+
+describe("loose names and first-try lookups", () => {
+  it("resolves short repository and mailbox names to exactly one allowed entry", async () => {
+    const { resolveName } = await import("../packages/agent-core/src/tools/resolve");
+    const repos = ["acme/projectlens", "acme/avant-custom-builds", "acme/lens-docs"];
+    const kind = { kind: "GitHub repository" };
+    expect(resolveName("projectlens", repos, kind)).toBe("acme/projectlens");
+    expect(resolveName("Avant Custom Builds", repos, kind)).toBe(
+      "acme/avant-custom-builds",
+    );
+    expect(resolveName("ACME/ProjectLens", repos, kind)).toBe("acme/projectlens");
+    // Ambiguous or unknown names never guess; the error lists valid choices.
+    expect(() => resolveName("lens", repos, kind)).toThrow("Use one of");
+    expect(() => resolveName("other/private", repos, kind)).toThrow("Unknown");
+  });
+  it("accepts a short repository name in tool calls", async () => {
+    const f = fake(200, []);
+    const registry = new Registry(new GitHub("t", ["o/projectlens"], f));
+    await registry.execute(
+      "list_github_commits",
+      JSON.stringify({ repository: "projectlens" }),
+    );
+    expect(String(f.mock.calls[0][0])).toContain("/repos/o/projectlens/");
+    await expect(
+      registry.execute("list_github_commits", JSON.stringify({ repository: "x" })),
+    ).rejects.toThrow("o/projectlens");
+  });
+  it("asks the model to look things up once instead of failing the first message", async () => {
+    const complete = vi
+      .fn()
+      .mockResolvedValueOnce({ content: "I can't send email." })
+      .mockResolvedValueOnce({
+        tool_calls: [
+          {
+            id: "1",
+            type: "function",
+            function: {
+              name: "list_github_commits",
+              arguments: '{"repository":"projectlens"}',
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ content: "Latest commit: fix login." });
+    const result = await runAgent({
+      complete,
+      registry: new Registry(
+        new GitHub("t", ["o/projectlens"], fake(200, [{ sha: "a", commit: {} }])),
+      ),
+      history: [],
+      request: "send the latest commit of projectlens",
+      maxTools: 3,
+      language: "match",
+      maxLength: 2000,
+      onTool: async () => {},
+    });
+    expect(result.reply).toBe("Latest commit: fix login.");
+    expect(complete).toHaveBeenCalledTimes(3);
+  });
+});

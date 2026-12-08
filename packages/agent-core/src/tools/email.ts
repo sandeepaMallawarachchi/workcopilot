@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveName } from "./resolve.ts";
 import type { ToolDefinition } from "../providers/types.ts";
 import type { ImapConnect } from "../email/imap.ts";
 import {
@@ -109,13 +110,20 @@ export class EmailTools {
 
   private pick(name?: string) {
     if (!name) return this.mailboxes;
-    const n = name.trim().toLowerCase();
-    const box = this.mailboxes.find(
-      (b) => b.label.toLowerCase() === n || b.address.toLowerCase() === n,
+    // "personal email", "Personal inbox", "work@…" → the one matching mailbox.
+    const label = resolveName(
+      name,
+      this.mailboxes.map((b) => b.label),
+      {
+        kind: "mailbox",
+        aliases: (l) => {
+          const address = this.mailboxes.find((b) => b.label === l)!.address;
+          return [address, address.split("@")[0]];
+        },
+        filler: /\b(my|the|e-?mails?|mails?|inbox|mailbox|box|account)\b/gi,
+      },
     );
-    if (!box)
-      throw new Error("Unknown mailbox; use a label or address from list_mailboxes");
-    return [box];
+    return [this.mailboxes.find((b) => b.label === label)!];
   }
 
   async execute(name: string, raw: string): Promise<unknown> {

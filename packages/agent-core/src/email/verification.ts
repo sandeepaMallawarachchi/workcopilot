@@ -19,7 +19,18 @@ export function looksLikeVerificationHeaders(subject: string, from: string): boo
   );
 }
 
-/** Full check including the body. Fails closed when a code-like pattern appears. */
+/** A 4–8 digit code next to code wording: "code: 482913", "482913 is your code". */
+const CODE_NEAR_WORDING =
+  /\b(code|otp|passcode|pin|one[- ]?time|verification)\b[^0-9\n]{0,30}\b\d{4,8}\b|\b\d{4,8}\b[^0-9\n]{0,20}\bis (your|the)\b[^\n]{0,30}\b(code|otp|passcode|pin)\b/i;
+/** A link that signs you in by itself: a token parameter or a magic-link path. */
+const SIGN_IN_LINK =
+  /https?:\/\/\S*(?:[?&#](?:token|code|otp|key|auth|oobcode|t)=[\w%.-]{6,}|magic[-_]?link|\/(?:verify|verification|signin|sign-in|login|auth)\/\S*[\w-]{16,})/i;
+
+/**
+ * Full check including the body. Fails closed on a code or sign-in link next to
+ * sign-in wording. Ordinary numbers (years, prices, stats) and plain "log in to
+ * your dashboard" links in reports and newsletters do not count.
+ */
 export function isVerificationEmail(email: {
   subject: string;
   from: string;
@@ -29,8 +40,7 @@ export function isVerificationEmail(email: {
   const head = email.text.slice(0, 3000);
   return (
     VERIFICATION_TEXT.test(head) &&
-    (/\b\d{4,8}\b/.test(head) ||
-      /https?:\/\/\S*(token|auth|magic|verify|login|signin|sign-in|otp)/i.test(head))
+    (CODE_NEAR_WORDING.test(head) || SIGN_IN_LINK.test(head))
   );
 }
 

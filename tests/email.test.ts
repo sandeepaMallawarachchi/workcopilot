@@ -239,7 +239,47 @@ describe("verification codes (no AI)", () => {
     ).toBe("https://claude.ai/magic-link#t=1");
     expect(
       isVerificationEmail({ subject: "Lunch?", from: "a@b.com", text: "See you at 12" }),
+    ).toBe(false); // Reports with years, stats and "log in to your dashboard" links stay visible.
+    expect(
+      isVerificationEmail({
+        subject: "PixelPaperKit Daily Growth Report — December 8, 2026 (Test)",
+        from: "PixelPaperKit <noreply@pixelpaperkit.com>",
+        text: "Daily summary for December 8, 2026. Visitors: 18240, sign-ups: 1520. Log in to your dashboard: https://pixelpaperkit.com/login",
+      }),
     ).toBe(false);
+    // Real codes and sign-in links are still hidden.
+    expect(
+      isVerificationEmail({
+        subject: "Welcome",
+        from: "a@b.com",
+        text: "To sign in, use code 482913.",
+      }),
+    ).toBe(true);
+    expect(
+      isVerificationEmail({
+        subject: "Welcome",
+        from: "a@b.com",
+        text: "Log in: https://app.example.com/auth?token=Zx81kLmQ2w",
+      }),
+    ).toBe(true);
+  });
+  it("matches loose mailbox names", async () => {
+    const personal = { ...box, id: "2", label: "Personal", address: "me@gmail.com" };
+    const tools = new EmailTools([box, personal], fakeServer());
+    for (const name of [
+      "personal email",
+      "Personal inbox",
+      "my personal mail",
+      "me@gmail.com",
+    ])
+      expect(
+        JSON.stringify(
+          await tools.execute("search_emails", JSON.stringify({ mailbox: name })),
+        ),
+      ).toContain('"mailbox":"Personal"');
+    await expect(tools.execute("search_emails", '{"mailbox":"school"}')).rejects.toThrow(
+      "Use one of: Work, Personal",
+    );
   });
   it("finds only approved, recent emails and matches the named service", async () => {
     const claude = await findVerification(

@@ -3,6 +3,7 @@ import type { ToolDefinition } from "../providers/types.ts";
 import { GitHub } from "./github.ts";
 import { GitLab } from "./gitlab.ts";
 import { EMAIL_TOOLS, type EmailTools } from "./email.ts";
+import { resolveName } from "./resolve.ts";
 import { redact } from "../security/sanitization.ts";
 import { capabilityOf } from "../security/access.ts";
 const names = [
@@ -176,6 +177,16 @@ export class Registry {
       if (path === "" || path === ".") delete parsed.path;
       else parsed.path = path;
     }
+    // "projectlens" → "owner/projectlens": short or loosely typed names resolve
+    // to exactly one allowed repository/project (never anything else).
+    if (typeof parsed.repository === "string" && this.github)
+      parsed.repository = resolveName(parsed.repository, this.github.allowed, {
+        kind: "GitHub repository",
+      });
+    if (typeof parsed.project === "string" && this.gitlab)
+      parsed.project = resolveName(parsed.project, this.gitlab.allowed, {
+        kind: "GitLab project",
+      });
     const a = schema.parse(parsed);
     if (
       name.startsWith("get_") &&
