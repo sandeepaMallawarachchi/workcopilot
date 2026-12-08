@@ -56,6 +56,10 @@ import {
 } from "../../../packages/agent-core/src/services/shortcuts.ts";
 import { redact } from "../../../packages/agent-core/src/security/sanitization.ts";
 import { githubToken } from "../../../packages/agent-core/src/services/credentials.ts";
+import {
+  scheduledHeader,
+  windowOpen,
+} from "../../../packages/agent-core/src/services/schedules.ts";
 Deno.serve(async (req) => {
   if (!internal(req)) return new Response("Unauthorized", { status: 401 });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -99,9 +103,13 @@ Deno.serve(async (req) => {
       notify = false;
       throw new Error("Authorization revoked");
     }
+    // Scheduled runs are not replies to a WhatsApp message: their window is
+    // checked before delivery instead (see below).
+    const scheduled = Boolean(message.scheduled_task_id);
     if (
+      !scheduled &&
       Date.now() - Date.parse(message.whatsapp_sent_at ?? message.created_at) >
-      23 * 3600000
+        23 * 3600000
     ) {
       status = "dead";
       notify = false; // WhatsApp no longer allows a free-form reply
@@ -265,6 +273,18 @@ Deno.serve(async (req) => {
           : null;
       // Contacts allowed to view secrets get unmasked values (owner opt-in).
       const allowSecrets = contact.can_view_secrets === true;
+      // Scheduled runs are labelled, e.g. "⏰ PixelPaperKit daily report".
+      const task = scheduled
+        ? (
+            await client
+              .from("scheduled_tasks")
+              .select("name")
+              .eq("id", message.scheduled_task_id)
+              .maybeSingle()
+          ).data
+        : null;
+      const label = (text: string) =>
+        scheduled ? `${scheduledHeader(task?.name)}\n\n${text}` : text;
       const reply = async (
         stored: string,
         sent: string | null,
@@ -280,7 +300,7 @@ Deno.serve(async (req) => {
               ...(welcome ? [welcome] : []),
               ...(sent
                 ? splitReply(
-                    heard ? `${heardLine(heard)}\n\n${sent}` : sent,
+                    label(heard ? `${heardLine(heard)}\n\n${sent}` : sent),
                     undefined,
                     !allowSecrets,
                   )
@@ -513,11 +533,30 @@ Deno.serve(async (req) => {
         await reply(result.reply, toWhatsApp(result.reply), result.sources);
       }
     }
-    const sent = await deliver(job.id, job.lease_token);
-    status = sent === "pending" ? "retry" : sent === "failed" ? "dead" : sent;
-    if (sent === "failed") {
-      notify = false; // delivery itself is broken; details are in delivery_outbox
-      error = "Reply delivery failed; see delivery error";
+    // Free mode: scheduled replies are sent only inside the contact's 24-hour
+    // window. Otherwise they wait (readable in the dashboard) and go out when
+    // the contact next messages the assistant (note_inbound releases them).
+    const contactNow = scheduled
+      ? check(
+          await client
+            .from("contacts")
+            .select("last_inbound_at")
+            .eq("id", contact.id)
+            .single(),
+        )
+      : null;
+    if (scheduled && !windowOpen(contactNow?.last_inbound_at ?? null)) {
+      check(
+        await client.rpc("hold_delivery", { p_job: job.id, p_token: job.lease_token }),
+      );
+      status = "completed";
+    } else {
+      const sent = await deliver(job.id, job.lease_token);
+      status = sent === "pending" ? "retry" : sent === "failed" ? "dead" : sent;
+      if (sent === "failed") {
+        notify = false; // delivery itself is broken; details are in delivery_outbox
+        error = "Reply delivery failed; see delivery error";
+      }
     }
   } catch (e) {
     // Errors that cannot succeed on retry (e.g. a rejected request) fail now

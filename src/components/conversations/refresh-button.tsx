@@ -6,7 +6,7 @@ import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function RefreshButton() {
+export function RefreshButton({ label = "Refresh conversations" }: { label?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
@@ -15,7 +15,7 @@ export function RefreshButton() {
       size="small"
       onClick={() => startTransition(() => router.refresh())}
       disabled={pending}
-      aria-label="Refresh conversations"
+      aria-label={label}
     >
       <RefreshCw
         size={14}

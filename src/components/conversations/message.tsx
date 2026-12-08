@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Mic } from "lucide-react";
+import { ArrowUpRight, CalendarClock, ChevronDown, Mic } from "lucide-react";
 import { date, StatusBadge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/conversations/markdown";
@@ -75,6 +75,11 @@ export function ConversationMessage({ message }: { message: ConversationMessageD
         {!assistant && message.voice && (
           <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
             <Mic size={12} aria-hidden="true" /> Voice note · transcribed
+          </span>
+        )}
+        {!assistant && message.scheduled_task_id && (
+          <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+            <CalendarClock size={12} aria-hidden="true" /> Scheduled run
           </span>
         )}
         {assistant ? <Markdown>{message.content}</Markdown> : message.content}

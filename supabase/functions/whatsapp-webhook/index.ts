@@ -17,6 +17,13 @@ Deno.serve(
           ...(m.mediaId ? { p_media_id: m.mediaId } : {}),
         }),
       );
+      // Any message opens WhatsApp's free 24-hour reply window: record it and
+      // release scheduled replies that were waiting for it. Best effort.
+      try {
+        await db().rpc("note_inbound", { p_phone: m.phone, p_sent_at: m.sentAt });
+      } catch {
+        // The request itself was accepted; held replies go out next time.
+      }
     },
   }),
 );

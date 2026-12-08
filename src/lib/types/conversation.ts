@@ -16,6 +16,8 @@ export type ConversationMessageData = {
   role: "user" | "assistant";
   /** A transcribed WhatsApp voice note. */
   voice?: boolean;
+  /** Created by a schedule rather than sent by the contact. */
+  scheduled_task_id?: string | null;
   content: string;
   created_at: string;
   sources: string[];

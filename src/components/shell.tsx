@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Blocks,
+  CalendarClock,
   LayoutDashboard,
   LogOut,
   MessagesSquare,
@@ -26,6 +27,7 @@ const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/contacts", label: "Contacts", icon: Users },
+  { href: "/schedules", label: "Schedules", icon: CalendarClock },
   { href: "/integrations", label: "Integrations", icon: Blocks },
   { href: "/activity", label: "Activity log", icon: Activity },
   { href: "/settings", label: "Settings", icon: SlidersHorizontal },
